@@ -1,9 +1,9 @@
 import fs from 'fs'
 
-import express, { Express } from 'express';
+import express, { Express, Request, Response } from 'express';
 import cookies from "cookie-parser";
 
-import { CS571Initializer } from '@cs571/api-framework'
+import { CS571Initializer, CS571InitOptions } from '@cs571/api-framework'
 import HW6PublicConfig from './model/configs/hw6-public-config';
 import HW6SecretConfig from './model/configs/hw6-secret-config';
 import { CS571AllChatroomsRoute } from './routes/chatrooms';
@@ -31,11 +31,11 @@ declare module "express-serve-static-core" {
   }
 }
 
-const appBundle = CS571Initializer.init<HW6PublicConfig, HW6SecretConfig>(app, {
-  allowNoAuth: [],
-  skipAuth: false,
-  skipCors: false
-});
+const appBundle = CS571Initializer.init<HW6PublicConfig, HW6SecretConfig>(app, new CS571InitOptions({
+  middlewareBodyExtractor: (req: Request, res: Response) => {
+    return typeof req.body === "object" ? JSON.stringify({...req.body, pin: "[REDACTED]"}) : (typeof req.body === "string" ? req.body : undefined)
+  }
+}));
 
 const db = new CS571HW6DbConnector(appBundle.config);
 const ta = new CS571HW6TokenAgent(appBundle.config);
