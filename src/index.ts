@@ -33,7 +33,11 @@ declare module "express-serve-static-core" {
 
 const appBundle = CS571Initializer.init<HW6PublicConfig, HW6SecretConfig>(app, new CS571InitOptions({
   middlewareBodyExtractor: (req: Request, res: Response) => {
-    return typeof req.body === "object" ? JSON.stringify({...req.body, pin: "[REDACTED]"}) : (typeof req.body === "string" ? req.body : undefined)
+    return typeof req.body === "object" ? (
+      req.body.pin ?
+        JSON.stringify({...req.body, pin: "[REDACTED]"}) :
+        JSON.stringify(req.body)
+      ) : (typeof req.body === "string" ? req.body : undefined)
   }
 }));
 
